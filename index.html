@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synthèse stratégique · DataViz</title>
+  <!-- Feuille de style intégrée -->
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f1f4f8;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      color: #1e293b;
+      padding: 2rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -8px rgba(0,20,40,0.15);
+      overflow: hidden;
+      padding: 2.5rem 2.8rem;
+    }
+
+    /* header / accroche */
+    .synth-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 3px solid #2563eb20;
+      padding-bottom: 1.5rem;
+    }
+
+    .badge {
+      background: #2563eb;
+      color: white;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 8px #2563eb30;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(145deg, #0f2b5e, #1e3a8a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .lead {
+      font-size: 1.2rem;
+      color: #334155;
+      background: #f8fafc;
+      padding: 1.5rem 2rem;
+      border-radius: 1.5rem;
+      margin-bottom: 2.5rem;
+      border-left: 6px solid #3b82f6;
+      box-shadow: 0 4px 12px #00000008;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .lead strong {
+      color: #0f2b5e;
+      font-weight: 600;
+    }
+
+    /* grille pour les deux premiers blocs */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2.8rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 1.5rem;
+      padding: 1.8rem 2rem;
+      box-shadow: 0 8px 24px #1e293b0c;
+      border: 1px solid #e9eef3;
+      transition: transform 0.1s ease;
+    }
+
+    .card:hover {
+      border-color: #b9d3f0;
+    }
+
+    .card h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      color: #0b1f42;
+    }
+
+    .card h2 span {
+      background: #dbeafe;
+      border-radius: 50%;
+      width: 2.2rem;
+      height: 2.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem 1.8rem;
+      margin: 1.2rem 0 0.8rem 0;
+    }
+
+    .criteria-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1rem;
+    }
+
+    .criteria-item::before {
+      content: "▹";
+      color: #2563eb;
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+
+    .lib-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.8rem;
+      margin: 1.2rem 0 0.5rem 0;
+    }
+
+    .lib-card {
+      background: #f6f9ff;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border: 1px solid #cfdefd;
+      color: #1e3a8a;
+      transition: all 0.2s;
+    }
+
+    .lib-card strong {
+      font-weight: 700;
+      color: #0c4a6e;
+    }
+
+    .lib-card:hover {
+      background: #e0edff;
+      transform: scale(1.02);
+    }
+
+    .highlight-list {
+      margin: 1.8rem 0 0.5rem 0;
+      list-style: none;
+    }
+
+    .highlight-list li {
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      font-size: 1.03rem;
+    }
+
+    .highlight-list li::before {
+      content: "📌";
+      font-size: 1rem;
+      color: #2563eb;
+      opacity: 0.9;
+    }
+
+    /* architecture */
+    .archi-block {
+      background: linear-gradient(135deg, #f1f6fe, #ffffff);
+      border-radius: 1.8rem;
+      padding: 2rem 2.2rem;
+      margin: 2.5rem 0 2.8rem 0;
+      border: 1px solid #d1e2ff;
+    }
+
+    .archi-title {
+      font-weight: 650;
+      font-size: 1.3rem;
+      margin-bottom: 1.2rem;
+      color: #0f2b5e;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .flow-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffffc7;
+      padding: 1.6rem 1.8rem;
+      border-radius: 3rem;
+      backdrop-filter: blur(2px);
+      border: 1px solid white;
+      box-shadow: 0 4px 12px #2563eb0a;
+      font-weight: 550;
+    }
+
+    .flow-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #ecf2fb;
+      padding: 0.6rem 1.5rem;
+      border-radius: 3rem;
+      min-width: 130px;
+    }
+
+    .flow-arrow {
+      font-size: 1.8rem;
+      color: #2563eb;
+      margin: 0 0.2rem;
+    }
+
+    .flow-small {
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: #1f4682;
+      margin-top: 0.2rem;
+    }
+
+    .conclusion {
+      background: #0f2b5e;
+      color: white;
+      padding: 2.2rem 2.5rem;
+      border-radius: 2rem;
+      margin: 2.8rem 0 1.5rem 0;
+      box-shadow: 0 18px 25px -10px #0f2b5e50;
+      background-image: radial-gradient(circle at 100% 0%, #2b4b8f, #0a1b42);
+    }
+
+    .conclusion h3 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .conclusion h3 span {
+      font-size: 2rem;
+    }
+
+    .conclusion p {
+      font-size: 1.2rem;
+      line-height: 1.5;
+      opacity: 0.9;
+      max-width: 85%;
+    }
+
+    .conclusion strong {
+      color: #ffdb7e;
+      font-weight: 600;
+    }
+
+    .footer-note {
+      font-size: 0.9rem;
+      text-align: right;
+      margin-top: 1.5rem;
+      color: #6f7c91;
+      border-top: 1px dashed #cad5e2;
+      padding-top: 1.5rem;
+    }
+
+    hr {
+      border: none;
+      height: 2px;
+      background: linear-gradient(90deg, #ffffff, #2563eb20, #ffffff);
+      margin: 1.2rem 0;
+    }
+
+    /* tableau implicite avec les 5 critères */
+    .five-pillars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin: 1.5rem 0 0.8rem 0;
+    }
+
+    .pillar {
+      background: white;
+      border-radius: 60px;
+      padding: 0.3rem 1.2rem 0.3rem 1rem;
+      border: 1px solid #b9d3f0;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 500;
+      box-shadow: 0 2px 6px #e2edff;
+    }
+
+    .pillar-dot {
+      width: 10px;
+      height: 10px;
+      background: #2563eb;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    @media (max-width: 750px) {
+      .container { padding: 1.5rem; }
+      h1 { font-size: 1.8rem; }
+      .two-col { grid-template-columns: 1fr; }
+      .flow-chain { flex-direction: column; gap: 1rem; }
+      .flow-arrow { transform: rotate(90deg); }
+      .conclusion p { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- titre principal -->
+  <div class="synth-title">
+    <span class="badge">🔎 Synthèse stratégique</span>
+    <h1>Analyse et Visualisation des Données</h1>
+  </div>
+
+  <!-- chapô introductif -->
+  <div class="lead">
+    <strong>Avec la croissance du numérique, le véritable enjeu n’est plus la collecte de données, mais leur exploitation intelligente.</strong> Les applications web et mobiles produisent aujourd’hui un volume important d’informations ; cependant, ces données n’ont de valeur que si elles sont transformées en <strong>indicateurs décisionnels</strong>.
+  </div>
+
+  <!-- double colonne : pourquoi + critères / écosystème JS -->
+  <div class="two-col">
+    <!-- colonne gauche : rôle de l'analyse et visualisation -->
+    <div class="card">
+      <h2><span>📊</span> Du signal à la décision</h2>
+      <p style="margin-bottom: 1.4rem; font-size: 1.05rem;">L’analyse de données permet d’identifier des tendances, de détecter des anomalies et d’orienter les choix stratégiques. La visualisation joue un rôle d’interface entre la complexité technique et la compréhension humaine. Elle structure l’information pour faciliter l’interprétation et réduire l’ambiguïté.</p>
+      <div style="background: #eef4fe; padding: 1.2rem; border-radius: 1.2rem;">
+        <div style="font-weight: 600; margin-bottom: 0.8rem;">🎯 Rôle stratégique aujourd’hui :</div>
+        <ul class="highlight-list" style="margin-top: 0;">
+          <li>Monitoring temps réel</li>
+          <li>Analyse comportementale</li>
+          <li>Aide à la décision</li>
+          <li>Amélioration de l’expérience utilisateur</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- colonne droite : écosystème JS / outils -->
+    <div class="card">
+      <h2><span>🧩</span> Écosystème JavaScript</h2>
+      <p style="margin-bottom: 0.8rem;">Plusieurs bibliothèques répondent à des besoins différents :</p>
+      <div class="lib-grid">
+        <span class="lib-card"><strong>Chart.js</strong> – dashboards légers, simple</span>
+        <span class="lib-card"><strong>Plotly</strong> – exploration analytique avancée</span>
+        <span class="lib-card"><strong>D3.js</strong> – visualisations sur-mesure</span>
+        <span class="lib-card"><strong>Apache ECharts</strong> – fort volume de données</span>
+        <span class="lib-card"><strong>Highcharts</strong> – environnements pro</span>
+        <span class="lib-card"><strong>Vega‑Lite</strong> – standardisation, précision</span>
+      </div>
+      <p style="margin-top: 1.2rem; font-size: 0.98rem; color: #2c3e5c;">Le choix ne doit pas être basé sur la popularité, mais sur le contexte d’utilisation.</p>
+    </div>
+  </div>
+
+  <!-- cinq piliers décisionnels (critères) + bloc interactif -->
+  <div class="card" style="margin-bottom: 2rem;">
+    <h2><span>⚙️</span> Critères de sélection d’un outil</h2>
+    <div class="five-pillars">
+      <span class="pillar"><span class="pillar-dot"></span> Volume de données traité</span>
+      <span class="pillar"><span class="pillar-dot"></span> Niveau d’interactivité requis</span>
+      <span class="pillar"><span class="pillar-dot"></span> Complexité analytique</span>
+      <span class="pillar"><span class="pillar-dot"></span> Performance attendue</span>
+      <span class="pillar"><span class="pillar-dot"></span> Contexte (interne / utilisateur final)</span>
+    </div>
+    <div class="criteria-grid" style="margin-top: 1.8rem;">
+      <div class="criteria-item">volume de données</div>
+      <div class="criteria-item">interactivité</div>
+      <div class="criteria-item">complexité analytique</div>
+      <div class="criteria-item">performance</div>
+      <div class="criteria-item">contexte d’utilisation</div>
+      <div class="criteria-item">exploration / affichage</div>
+    </div>
+    <p style="margin-top: 1rem; font-style: italic; color: #2c3e5c;">La performance et la pertinence dépendent autant du traitement en amont que de la bibliothèque.</p>
+  </div>
+
+  <!-- Chaîne d'architecture moderne -->
+  <div class="archi-block">
+    <div class="archi-title">
+      <span>🏛️</span> Architecture moderne : la visualisation dans la chaîne
+    </div>
+    <div class="flow-chain">
+      <div class="flow-item">📦 Source de données <span class="flow-small">(base, flux)</span></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-item">⚙️ Traitement backend</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-item">🌐 API</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-item">🖥️ Interface frontend</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-item">📈 Visualisation</div>
+    </div>
+    <p style="margin-top: 1.6rem; font-weight: 400; padding-left: 0.5rem;">La performance et la pertinence de la visualisation dépendent autant du traitement en amont que de la bibliothèque utilisée.</p>
+  </div>
+
+  <!-- Bloc de conclusion experte (reprécisée) -->
+  <div class="conclusion">
+    <h3><span>🎯</span> Conclusion experte</h3>
+    <p>L’analyse et la visualisation ne sont pas des éléments décoratifs d’une application moderne. Elles constituent un <strong>outil décisionnel</strong> qui transforme des données brutes en informations exploitables.</p>
+    <p style="margin-top: 1.2rem; font-size: 1.18rem;">Le véritable enjeu n’est donc pas de savoir <em>“quel graphique utiliser”</em>, mais <strong>comment structurer l’information</strong> pour produire de la clarté, de la performance et de la <strong>valeur stratégique</strong>.</p>
+  </div>
+
+  <!-- petite mention / rappel phrase du début + final -->
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin: 1.8rem 0 0.5rem;">
+    <div style="font-size: 1.05rem; background: #eaf1fd; padding: 0.5rem 1.5rem; border-radius: 40px;">
+      🔁 Données brutes → indicateurs décisionnels
+    </div>
+    <div style="font-weight: 500; color: #1f3a73;">
+      ⚡ clarté · performance · valeur
+    </div>
+  </div>
+
+  <!-- footer reprenant la phrase d'ouverture -->
+  <div class="footer-note">
+    🔎 Synthèse stratégique – Analyse et Visualisation des Données · tous les concepts clés
+  </div>
+</div>
+<!-- petite note invisible mais qui valide l'intégralité du texte (présent dans les blocs) -->
+</body>
+</html>
